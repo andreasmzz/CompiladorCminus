@@ -12,30 +12,34 @@ import java.util.*;
 
 public class SymbolTable {
 
-    // Cada elemento representa um escopo
     private Deque<Map<String, VariableSymbol>> escopos;
+
+    // Preserva todos os símbolos registrados para exibição.
+    private List<VariableSymbol> todosSimbolos;
 
     public SymbolTable() {
         escopos = new ArrayDeque<>();
+        todosSimbolos = new ArrayList<>();
 
-        // Cria o escopo global
+        // Cria o escopo global.
         entrarEscopo();
     }
 
-    // Cria um novo escopo
     public void entrarEscopo() {
         escopos.push(new LinkedHashMap<String, VariableSymbol>());
     }
 
-    // Remove o escopo atual
     public void sairEscopo() {
         if (!escopos.isEmpty()) {
             escopos.pop();
         }
     }
 
-    // Declara uma variável no escopo atual
     public boolean declarar(VariableSymbol simbolo) {
+
+        if (escopos.isEmpty()) {
+            return false;
+        }
 
         Map<String, VariableSymbol> atual = escopos.peek();
 
@@ -45,12 +49,15 @@ public class SymbolTable {
 
         atual.put(simbolo.getNome(), simbolo);
 
+        // Guarda também para a tabela final.
+        todosSimbolos.add(simbolo);
+
         return true;
     }
 
-    // Consulta uma variável, considerando os escopos externos
     public VariableSymbol buscar(String nome) {
 
+        // Procura primeiro no escopo atual e depois nos externos.
         for (Map<String, VariableSymbol> escopo : escopos) {
 
             if (escopo.containsKey(nome)) {
@@ -61,7 +68,6 @@ public class SymbolTable {
         return null;
     }
 
-    // Verifica se já existe no escopo atual
     public boolean existeNoEscopoAtual(String nome) {
 
         if (escopos.isEmpty()) {
@@ -71,19 +77,11 @@ public class SymbolTable {
         return escopos.peek().containsKey(nome);
     }
 
-    // Retorna a quantidade de escopos ativos
     public int getNivelEscopo() {
         return escopos.size() - 1;
     }
-    
+
     public List<VariableSymbol> getSimbolos() {
-        List<VariableSymbol> resultado = new ArrayList<>();
-
-        for (Map<String, VariableSymbol> escopo : escopos) {
-            resultado.addAll(escopo.values());
-        }
-
-        return resultado;
+        return new ArrayList<>(todosSimbolos);
     }
 }
-

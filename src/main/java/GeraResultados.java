@@ -12,10 +12,16 @@ public class GeraResultados {
     public static void main(String[] args) throws IOException {
         File inputDir = new File("entrada");   // pasta de entrada
         File outputDir = new File("saida");    // pasta de saída
+        File outputMIPSDir = new File("saidaMIPS");    // pasta de saída
 
         // cria a pasta de saída se não existir
         if (!outputDir.exists()) {
             outputDir.mkdirs();
+        }
+        
+        // cria a pasta de saídaMIPS se não existir
+        if (!outputMIPSDir.exists()) {
+            outputMIPSDir.mkdirs();
         }
 
         // lista todos os arquivos da pasta de entrada
@@ -125,6 +131,18 @@ public class GeraResultados {
                             writer.println(
                                 "Código semanticamente válido."
                             );
+                            MIPSCodeGenerator gerador = new MIPSCodeGenerator();
+
+                            String codigoMIPS = gerador.gerar(arvore);
+
+                            File arquivoMIPS = new File(
+                                    outputMIPSDir,
+                                    inputFile.getName().replace(".txt", ".asm")
+                            );
+
+                            try (PrintWriter writerMIPS = new PrintWriter(arquivoMIPS)) {
+                                writerMIPS.print(codigoMIPS);
+                            }
                         }
 
                         // -----------------------------
