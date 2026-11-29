@@ -75,7 +75,10 @@ public class GeraResultados {
                     }
 
                 } catch (Exception e) {
-                    writer.println("Erro léxico: " + e.getMessage());
+                    registrarMensagem(
+                        writer,
+                        "Erro léxico: " + e.getMessage()
+                    );
                 }
 
                 // -----------------------------
@@ -116,14 +119,18 @@ public class GeraResultados {
 
                         if (semantico.houveErroSemantico()) {
 
-                            writer.println(
+                            registrarMensagem(
+                                writer,
                                 "Código semanticamente inválido."
                             );
 
-                            writer.println("\nErros semânticos:");
+                            registrarMensagem(
+                                writer,
+                                "\nErros semânticos:"
+                            );
 
                             for (String erro : semantico.getErros()) {
-                                writer.println("- " + erro);
+                                registrarMensagem(writer, "- " + erro);
                             }
 
                         } else {
@@ -159,19 +166,22 @@ public class GeraResultados {
 
                     } else {
 
-                        writer.println(
+                        registrarMensagem(
+                            writer,
                             "Código sintaticamente inválido."
                         );
                     }
 
                 }catch (Exception e) {
 
-                    writer.println(
-                        "Resultado: Código sintaticamente inválido."
+                    registrarMensagem(
+                        writer,
+                        "Falha durante o processamento do compilador."
                     );
 
-                    writer.println(
-                        "Falha na análise: " + e.getMessage()
+                    registrarMensagem(
+                        writer,
+                        "Detalhes: " + e.getMessage()
                     );
                 }
 
@@ -186,5 +196,10 @@ public class GeraResultados {
         
         
         
+    }
+    
+    private static void registrarMensagem(PrintWriter writer, String mensagem) {
+        writer.println(mensagem);
+        System.out.println(mensagem);
     }
 }
